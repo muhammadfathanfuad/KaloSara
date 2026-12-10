@@ -1,0 +1,23 @@
+# Environment & secrets
+.env
+*.key
+
+# Storage & generated artifacts
+storage/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Node / Frontend
+node_modules/
+dist/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
