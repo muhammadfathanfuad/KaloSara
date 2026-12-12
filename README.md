@@ -1,6 +1,18 @@
-# KaloSara — Sistem Penerbitan & Verifikasi Sertifikat Digital Anti-Pemalsuan (Ed25519 + 2D-DCT)
+<div align="center">
 
-**KaloSara** adalah platform web untuk penerbitan, penandatanganan digital, dan verifikasi keaslian sertifikat maupun piagam berbasis **Tanda Tangan Digital Ed25519** (*Elliptic Curve Digital Signature*) dan **Watermarking Domain Frekuensi 2D-DCT** (*Discrete Cosine Transform* blok $8\times8$) secara *blind*.
+# KaloSara
+
+### Sistem Penerbitan & Verifikasi Sertifikat Digital Anti-Pemalsuan (Ed25519 + 2D-DCT)
+
+![Ed25519](https://img.shields.io/badge/Signature-Ed25519-0D9488?style=flat-square)
+![2D-DCT](https://img.shields.io/badge/Watermark-2D--DCT%208x8-0F172A?style=flat-square)
+![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?style=flat-square)
+![React](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-1E293B?style=flat-square)
+![Docker](https://img.shields.io/badge/Deploy-Docker%20Compose-2496ED?style=flat-square)
+
+Platform web untuk penerbitan, penandatanganan digital, dan verifikasi keaslian sertifikat maupun piagam berbasis **Tanda Tangan Digital Ed25519** (*Elliptic Curve Digital Signature*) dan **Watermarking Domain Frekuensi 2D-DCT** (*Discrete Cosine Transform* blok 8×8) secara *blind*.
+
+</div>
 
 ---
 
