@@ -67,7 +67,7 @@ class CertificateRenderer:
         for path in candidates:
             if Path(path).exists():
                 return ImageFont.truetype(path, size=size)
-        return ImageFont.load_default()
+        return ImageFont.load_default(size=size)
 
     def render_certificate(
         self, cert_data: Dict[str, Any], sig_bytes: Optional[bytes] = None
@@ -79,15 +79,19 @@ class CertificateRenderer:
         canvas = self._create_base_canvas()
         draw = ImageDraw.Draw(canvas)
 
-        font_name = self._load_font(54, italic=True)
-        font_body = self._load_font(22)
-        font_chair = self._load_font(22, bold=True)
+        font_body = self._load_font(25)
+        font_chair = self._load_font(25, bold=True)
         font_id = self._load_font(14)
 
         cx = self.WIDTH // 2
 
-        # 1. Nama Peserta (di atas ornamen garis emas)
+        # 1. Nama Peserta (di atas ornamen garis emas, auto-fit agar tidak menabrak medali)
         recipient = str(cert_data.get("recipient", "")).strip()
+        name_size = 66
+        font_name = self._load_font(name_size, italic=True)
+        while name_size > 40 and draw.textlength(recipient, font=font_name) > 760:
+            name_size -= 4
+            font_name = self._load_font(name_size, italic=True)
         draw.text((cx, 385), recipient, fill=(15, 23, 42), font=font_name, anchor="mm")
 
         # 2. Paragraf Modular (Judul Program, Penyelenggara, Tanggal)
@@ -99,14 +103,14 @@ class CertificateRenderer:
             f"Atas partisipasinya sebagai peserta {course} yang diselenggarakan "
             f"oleh {organizer} pada tanggal {issued_date}"
         )
-        lines = textwrap.wrap(paragraph, width=64)[:3]
-        start_y = 505 if len(lines) == 3 else 520
+        lines = textwrap.wrap(paragraph, width=58)[:3]
+        start_y = 505 if len(lines) == 3 else 522
         for idx, line in enumerate(lines):
-            draw.text((cx, start_y + idx * 34), line, fill=(30, 41, 59), font=font_body, anchor="mm")
+            draw.text((cx, start_y + idx * 36), line, fill=(30, 41, 59), font=font_body, anchor="mm")
 
         # 3. Area Panitia & Ketua Panitia
         chairman_name = str(cert_data.get("chairman_name", "Ketua Panitia")).strip() or "Ketua Panitia"
-        draw.text((cx, 650), "Panitia Pelaksana,", fill=(30, 41, 59), font=font_body, anchor="mm")
+        draw.text((cx, 648), "Panitia Pelaksana,", fill=(30, 41, 59), font=font_body, anchor="mm")
         draw.text((cx, 758), chairman_name, fill=(15, 23, 42), font=font_chair, anchor="mm")
 
         # 4. Nomor Registrasi Sertifikat di sudut kanan bawah

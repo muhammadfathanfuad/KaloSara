@@ -1,4 +1,5 @@
-from typing import Dict, Any, Tuple
+import math
+from typing import Dict, Any, Tuple, Optional
 
 import cv2
 import numpy as np
@@ -7,7 +8,7 @@ from skimage.metrics import peak_signal_noise_ratio, structural_similarity
 
 class WatermarkEvaluator:
     @staticmethod
-    def compute_visual_quality(original_bgr: np.ndarray, watermarked_bgr: np.ndarray) -> Dict[str, float]:
+    def compute_visual_quality(original_bgr: np.ndarray, watermarked_bgr: np.ndarray) -> Dict[str, Optional[float]]:
         """Menghitung MSE, PSNR (dB), dan SSIM antara citra asli dan citra ber-watermark."""
         mse = float(np.mean((original_bgr.astype(np.float64) - watermarked_bgr.astype(np.float64)) ** 2))
         psnr = float(peak_signal_noise_ratio(original_bgr, watermarked_bgr, data_range=255))
@@ -17,9 +18,9 @@ class WatermarkEvaluator:
             )
         )
         return {
-            "mse": round(mse, 4),
-            "psnr_db": round(psnr, 2),
-            "ssim": round(ssim, 4),
+            "mse": round(mse, 4) if math.isfinite(mse) else 0.0,
+            "psnr_db": round(psnr, 2) if math.isfinite(psnr) else None,
+            "ssim": round(ssim, 4) if math.isfinite(ssim) else 1.0,
         }
 
     @staticmethod
