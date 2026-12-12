@@ -155,12 +155,58 @@ Parameter penting di `.env`:
 * `KEY_ROTATION_PASSWORD=1sampai4` — Sandi otorisasi untuk tombol **Rotasi** kunci server.
 * `ED25519_PRIVATE_KEY_B64=` — Opsional; isi jika ingin memakai kunci tetap saat deployment *stateless*.
 
-### 2. Jalankan dengan Docker Compose
+### Opsi A: Jalankan dengan Docker Compose (Direkomendasikan)
 ```bash
 docker compose up -d --build
 ```
 * **Frontend**: `http://localhost:5173`
 * **Backend Swagger Docs**: `http://localhost:8000/docs`
+
+### Opsi B: Jalankan Manual Tanpa Docker
+
+**Prasyarat:**
+* Python **3.11+** (`pip` & `venv`)
+* Node.js **20+** & `npm`
+* *(Linux)* Paket font DejaVu agar teks sertifikat ter-render rapi (mis. `sudo apt install fonts-dejavu-core` atau `sudo pacman -S ttf-dejavu`)
+
+#### 1. Jalankan Backend (FastAPI)
+Masuk ke folder `backend`, buat *virtual environment*, dan pasang dependensi:
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Buat file `backend/.env` agar path penyimpanan mengarah ke folder lokal (bukan `/app/storage` milik Docker):
+```env
+KEYS_DIR=./storage/keys
+TEMPLATES_DIR=./storage/templates
+OUTPUT_DIR=./storage/output
+DB_PATH=./storage/db/certificates.db
+DCT_STRENGTH=28.0
+DCT_REPETITION=3
+KEY_ROTATION_PASSWORD=1sampai4
+```
+
+Jalankan server backend:
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+Backend aktif di `http://localhost:8000` (Swagger Docs: `http://localhost:8000/docs`).
+
+#### 2. Jalankan Frontend (React + Vite)
+Buka terminal baru, masuk ke folder `frontend`, lalu pasang dependensi dan jalankan Vite dengan `VITE_API_URL` mengarah ke backend lokal:
+```bash
+cd frontend
+npm install
+VITE_API_URL=http://localhost:8000/api npm run dev
+```
+*(Untuk Windows PowerShell: `$env:VITE_API_URL="http://localhost:8000/api"; npm run dev`)*
+
+Frontend aktif di `http://localhost:5173`.
+
+> **Catatan:** Jika Anda ingin memakai proxy `/api` saat mode manual (misalnya untuk di-tunnel lewat 1 port tanpa Docker), ubah `target: 'http://backend:8000'` di `frontend/vite.config.js` menjadi `target: 'http://localhost:8000'`, lalu jalankan `npm run dev` tanpa `VITE_API_URL`.
 
 ### 3. Akses Publik dari Luar Jaringan (Opsional)
 Karena frontend sudah dikonfigurasi dengan *reverse proxy* `/api` di `vite.config.js`, cukup ekspos port **`5173`** menggunakan **Cloudflare Tunnel**:
