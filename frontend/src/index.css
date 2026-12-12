@@ -4,52 +4,40 @@
 
 @layer base {
     body {
-        background-color: #F4F3EE;
-        background-image: radial-gradient(#0D0D0D18 1px, transparent 1px);
-        background-size: 20px 20px;
+        background-color: #F8FAFC;
+        background-image: radial-gradient(circle at 50% 0%, rgba(13, 148, 136, 0.06) 0%, transparent 55%);
+        background-attachment: fixed;
     }
 
     *:focus-visible {
-        outline: 2px solid #2541FF;
+        outline: 2px solid #0D9488;
         outline-offset: 2px;
     }
 }
 
 @layer components {
-    .brutal-card {
+    .studio-card {
         background-color: #FFFFFF;
-        border: 2px solid #0D0D0D;
-        box-shadow: 4px 4px 0px #0D0D0D;
+        border: 1px solid #E2E8F0;
+        border-radius: 1rem;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -4px rgba(15, 23, 42, 0.05);
     }
 
-    .brutal-btn {
-        border: 2px solid #0D0D0D;
-        box-shadow: 2px 2px 0px #0D0D0D;
-        transition: transform 100ms ease, box-shadow 100ms ease, background-color 150ms ease, color 150ms ease;
-    }
-
-    .brutal-btn:active:not(:disabled) {
-        transform: translate(2px, 2px);
-        box-shadow: none;
-    }
-
-    .brutal-btn:disabled {
-        opacity: 0.5;
-        pointer-events: none;
-    }
-
-    .brutal-input {
+    .studio-input {
         width: 100%;
-        padding: 0.5rem 0.75rem;
+        padding: 0.625rem 0.875rem;
         font-size: 0.875rem;
         line-height: 1.25rem;
-        border: 2px solid #0D0D0D;
-        background-color: #F4F3EE;
-        transition: background-color 150ms ease;
+        border: 1px solid #CBD5E1;
+        border-radius: 0.625rem;
+        background-color: #FFFFFF;
+        color: #0F172A;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
     }
 
-    .brutal-input:focus {
-        background-color: #FFFFFF;
+    .studio-input:focus {
         outline: none;
+        border-color: #0D9488;
+        box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
     }
 }

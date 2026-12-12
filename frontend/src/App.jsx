@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldCheck, FileSignature, FlaskConical, KeyRound, RefreshCw, Copy, Check, Lock, X } from 'lucide-react';
+import { ShieldCheck, FileSignature, FlaskConical, KeyRound, RefreshCw, Copy, Check, Lock, X, Shield } from 'lucide-react';
 import { certApi } from './services/api';
 import IssuePage from './pages/IssuePage';
 import VerifyPage from './pages/VerifyPage';
@@ -15,6 +15,16 @@ export default function App() {
     const [rotateModalError, setRotateModalError] = useState('');
     const [copiedPub, setCopiedPub] = useState(false);
     const [activeSpecimen, setActiveSpecimen] = useState(null);
+    const [isScrolled, setIsScrolled] = useState(false);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            setIsScrolled(window.scrollY > 140);
+        };
+        handleScroll();
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
 
     const loadKeyInfo = async () => {
         try {
@@ -77,79 +87,102 @@ export default function App() {
     };
 
     const tabs = [
-        { id: 'issue', num: '01', label: 'Terbitkan', icon: FileSignature },
-        { id: 'verify', num: '02', label: 'Verifikasi', icon: ShieldCheck },
-        { id: 'benchmark', num: '03', label: 'Lab Serangan', icon: FlaskConical },
+        { id: 'issue', label: 'Terbitkan Sertifikat', icon: FileSignature },
+        { id: 'verify', label: 'Verifikasi Publik', icon: ShieldCheck },
+        { id: 'benchmark', label: 'Lab Pengujian', icon: FlaskConical },
     ];
 
     return (
         <div className="min-h-screen flex flex-col">
-            {/* Ticker Spesifikasi Teknis */}
-            <div className="bg-ink text-bone border-b-2 border-ink py-1.5 px-4 text-[11px] font-mono tracking-wider">
-                <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center gap-1.5">
-                            <span className="w-2 h-2 bg-acid inline-block" />
-                            <strong className="text-acid">KALOSARA // CRYPTO-DCT</strong>
+            {/* Topbar Ringkas Fixed (Hanya Muncul Saat Di-scroll, Tanpa Mengubah Layout) */}
+            <div
+                className={`fixed top-0 inset-x-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm transition-all duration-300 ease-out ${isScrolled
+                        ? 'opacity-100 translate-y-0 pointer-events-auto'
+                        : 'opacity-0 -translate-y-full pointer-events-none'
+                    }`}
+            >
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col md:grid md:grid-cols-[1fr_auto_1fr] items-center gap-2">
+                    <div className="justify-self-start flex items-center">
+                        <span className="text-xl font-extrabold tracking-tight text-slate-900">
+                            Kalo<span className="text-teal-600">Sara</span>
                         </span>
-                        <span className="hidden sm:inline text-stone-400">ED25519 SIGNATURE</span>
-                        <span className="hidden md:inline text-stone-400">• 2D-DCT 8x8 BLIND WATERMARK</span>
                     </div>
-                    <span className="text-stone-300">
-                        {keyInfo ? `Q=${keyInfo.dct_strength} | REP=${keyInfo.dct_repetition}x` : 'INITIALIZING...'}
-                    </span>
+
+                    <nav className="justify-self-center inline-flex flex-wrap justify-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+                        {tabs.map((tab) => {
+                            const Icon = tab.icon;
+                            const isActive = activeTab === tab.id;
+                            return (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${isActive
+                                            ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80'
+                                            : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+                                        }`}
+                                >
+                                    <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-teal-600' : 'text-slate-400'}`} />
+                                    <span>{tab.label}</span>
+                                </button>
+                            );
+                        })}
+                    </nav>
+
+                    <div className="hidden md:flex justify-self-end items-center">
+                        <span className="text-[11px] font-mono text-slate-400">
+                            Ed25519 • 2D-DCT
+                        </span>
+                    </div>
                 </div>
             </div>
 
-            {/* Masthead Utama */}
-            <header className="bg-white border-b-2 border-ink">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-4 text-center">
-                    <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-ink leading-none">
-                        Kalo<span className="font-serif italic font-normal text-cobalt px-0.5">Sara</span>
-                        <span className="ml-2 inline-block align-middle text-[11px] font-mono font-bold uppercase bg-acid border-2 border-ink px-2 py-0.5 shadow-brutal-sm">
-                            v1.0
-                        </span>
+            {/* Header Terpusat Statis (Tidak Berubah Tinggi Saat Scroll -> Bebas Glitch) */}
+            <header className="bg-white/80 backdrop-blur-md border-b border-slate-200/80">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-5 text-center">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-700 text-[11px] font-mono font-medium mb-2.5">
+                        <Shield className="w-3.5 h-3.5" />
+                        <span>Ed25519 Digital Signature • 2D-DCT Blind Watermark</span>
+                    </div>
+
+                    <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+                        Kalo<span className="text-teal-600">Sara</span>
                     </h1>
-                    <p className="text-xs sm:text-sm text-stone-600 mt-2 font-medium max-w-xl mx-auto">
+                    <p className="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-xl mx-auto">
                         Penerbitan, tanda tangan kriptografi Ed25519 &amp; audit watermark 2D-DCT anti-pemalsuan.
                     </p>
-                </div>
 
-                {/* Tab Navigasi Chunky */}
-                <nav className="max-w-7xl mx-auto px-4 sm:px-6 pb-5 flex flex-wrap justify-center gap-2.5">
-                    {tabs.map((tab) => {
-                        const Icon = tab.icon;
-                        const isActive = activeTab === tab.id;
-                        return (
-                            <button
-                                key={tab.id}
-                                onClick={() => setActiveTab(tab.id)}
-                                className={`brutal-btn px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-2 ${isActive
-                                        ? 'bg-acid text-ink'
-                                        : 'bg-white text-ink hover:bg-bone'
-                                    }`}
-                            >
-                                <span className="font-mono text-[11px] px-1.5 py-0.5 bg-ink text-white">
-                                    {tab.num}
-                                </span>
-                                <Icon className="w-4 h-4" />
-                                <span>{tab.label}</span>
-                            </button>
-                        );
-                    })}
-                </nav>
+                    <nav className="mt-4 inline-flex flex-wrap justify-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+                        {tabs.map((tab) => {
+                            const Icon = tab.icon;
+                            const isActive = activeTab === tab.id;
+                            return (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all ${isActive
+                                            ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80'
+                                            : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+                                        }`}
+                                >
+                                    <Icon className={`w-4 h-4 ${isActive ? 'text-teal-600' : 'text-slate-400'}`} />
+                                    <span>{tab.label}</span>
+                                </button>
+                            );
+                        })}
+                    </nav>
+                </div>
             </header>
 
             {/* Konten Utama */}
-            <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+            <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
                 {keyError && (
-                    <div className="mb-6 p-3.5 text-xs font-mono bg-coral text-white border-2 border-ink shadow-brutal-sm flex items-center justify-between">
-                        <span>ERROR // {keyError}</span>
+                    <div className="mb-6 p-3.5 rounded-xl text-xs bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-between">
+                        <span>{keyError}</span>
                         <button
                             onClick={() => setKeyError('')}
-                            className="bg-ink text-white px-2 py-0.5 font-bold ml-4"
+                            className="font-semibold text-rose-800 hover:underline ml-4"
                         >
-                            TUTUP
+                            Tutup
                         </button>
                     </div>
                 )}
@@ -166,32 +199,32 @@ export default function App() {
             </main>
 
             {/* Kotak Public Key Server di Bawah */}
-            <section className="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-8">
-                <div className="bg-white border-2 border-ink shadow-brutal-sm px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <section className="max-w-6xl w-full mx-auto px-4 sm:px-6 pb-8">
+                <div className="studio-card px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-stone-600">
-                            <KeyRound className="w-3.5 h-3.5 text-cobalt" />
+                        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                            <span className="w-6 h-6 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+                                <KeyRound className="w-3.5 h-3.5" />
+                            </span>
                             <span>Server Public Key (Ed25519)</span>
                         </div>
-                        <p className="font-mono text-xs font-medium text-ink break-all sm:truncate mt-0.5">
+                        <p className="font-mono text-xs text-slate-800 break-all sm:truncate mt-1.5 pl-8">
                             {keyInfo ? keyInfo.public_key_b64 : 'Memuat kunci...'}
                         </p>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0 pl-8 sm:pl-0">
                         <button
                             onClick={handleCopyServerKey}
                             disabled={!keyInfo}
-                            title="Salin Public Key"
-                            className="brutal-btn bg-bone hover:bg-acid px-3 py-1.5 text-xs font-bold flex items-center gap-1.5"
+                            className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center gap-1.5 transition-colors disabled:opacity-50"
                         >
-                            {copiedPub ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                            {copiedPub ? <Check className="w-3.5 h-3.5 text-teal-600" /> : <Copy className="w-3.5 h-3.5" />}
                             <span>{copiedPub ? 'Disalin' : 'Salin'}</span>
                         </button>
                         <button
                             onClick={openRotateModal}
                             disabled={rotating}
-                            title="Rotasi Pasangan Kunci Ed25519"
-                            className="brutal-btn bg-bone hover:bg-acid px-3 py-1.5 text-xs font-bold flex items-center gap-1.5"
+                            className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5 transition-colors disabled:opacity-50"
                         >
                             <RefreshCw className={`w-3.5 h-3.5 ${rotating ? 'animate-spin' : ''}`} />
                             <span>Rotasi</span>
@@ -201,11 +234,11 @@ export default function App() {
             </section>
 
             {/* Footer */}
-            <footer className="border-t-2 border-ink bg-white py-4 px-4 sm:px-6 text-xs font-mono text-stone-600">
-                <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                    <span>KALOSARA — HYBRID ED25519 DIGITAL SIGNATURE &amp; 2D-DCT WATERMARKING</span>
-                    <span className="bg-bone border border-ink px-2 py-0.5 text-ink font-bold">
-                        BLIND EXTRACTION READY
+            <footer className="border-t border-slate-200 bg-white py-4 px-4 sm:px-6 text-xs text-slate-500">
+                <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+                    <span>KaloSara — Hybrid Ed25519 Digital Signature &amp; 2D-DCT Watermarking</span>
+                    <span className="font-mono text-[11px] text-slate-400">
+                        {keyInfo ? `DCT Q=${keyInfo.dct_strength} • Rep=${keyInfo.dct_repetition}x` : 'Blind Extraction Ready'}
                     </span>
                 </div>
             </footer>
@@ -213,41 +246,41 @@ export default function App() {
             {/* Popup Sandi Rotasi Kunci */}
             {rotateModalOpen && (
                 <div
-                    className="fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4"
+                    className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
                     onClick={closeRotateModal}
                     onKeyDown={(e) => e.key === 'Escape' && closeRotateModal()}
                 >
                     <div
-                        className="brutal-card w-full max-w-md p-6 bg-white"
+                        className="studio-card w-full max-w-md p-6"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex items-start justify-between border-b-2 border-ink pb-3 mb-4">
-                            <div>
-                                <span className="text-[10px] font-mono font-bold uppercase tracking-wider bg-acid border border-ink px-2 py-0.5">
-                                    OTORISASI ADMIN
+                        <div className="flex items-start justify-between mb-3">
+                            <div className="flex items-center gap-2.5">
+                                <span className="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+                                    <Lock className="w-4 h-4" />
                                 </span>
-                                <h3 className="text-xl font-bold text-ink mt-1.5 flex items-center gap-2">
-                                    <Lock className="w-5 h-5 text-cobalt" />
-                                    <span>Konfirmasi Rotasi Kunci</span>
-                                </h3>
+                                <div>
+                                    <h3 className="text-base font-bold text-slate-900">Konfirmasi Rotasi Kunci</h3>
+                                    <p className="text-[11px] text-slate-500">Otorisasi admin diperlukan</p>
+                                </div>
                             </div>
                             <button
                                 type="button"
                                 onClick={closeRotateModal}
-                                className="brutal-btn bg-bone hover:bg-coral hover:text-white p-1"
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
                                 aria-label="Tutup"
                             >
                                 <X className="w-4 h-4" />
                             </button>
                         </div>
 
-                        <p className="text-xs text-stone-600 mb-4 leading-relaxed">
-                            Merotasi pasangan kunci Ed25519 akan membuat sertifikat lama yang ditandatangani kunci server sebelumnya tidak cocok lagi. Masukkan sandi admin untuk melanjutkan.
+                        <p className="text-xs text-slate-600 mb-4 leading-relaxed">
+                            Merotasi pasangan kunci Ed25519 akan membuat sertifikat lama yang ditandatangani kunci server sebelumnya tidak cocok lagi. Masukkan sandi untuk melanjutkan.
                         </p>
 
                         <form onSubmit={handleConfirmRotateKey} className="space-y-4">
                             <div>
-                                <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-ink mb-1">
+                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                                     Sandi Otorisasi
                                 </label>
                                 <input
@@ -256,31 +289,31 @@ export default function App() {
                                     placeholder="Masukkan sandi rotasi..."
                                     value={rotatePassword}
                                     onChange={(e) => setRotatePassword(e.target.value)}
-                                    className="brutal-input font-mono"
+                                    className="studio-input font-mono"
                                 />
                             </div>
 
                             {rotateModalError && (
-                                <div className="p-2.5 text-xs font-mono bg-coral text-white border-2 border-ink">
+                                <div className="p-2.5 rounded-lg text-xs bg-rose-50 border border-rose-200 text-rose-700">
                                     {rotateModalError}
                                 </div>
                             )}
 
-                            <div className="flex justify-end gap-2.5 pt-1">
+                            <div className="flex justify-end gap-2 pt-1">
                                 <button
                                     type="button"
                                     onClick={closeRotateModal}
                                     disabled={rotating}
-                                    className="brutal-btn bg-bone hover:bg-white px-4 py-2 text-xs font-bold"
+                                    className="px-4 py-2 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                                 >
                                     Batal
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={rotating}
-                                    className="brutal-btn bg-ink hover:bg-cobalt text-white px-4 py-2 text-xs font-bold flex items-center gap-1.5"
+                                    className="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-teal-700 text-white flex items-center gap-1.5 transition-colors disabled:opacity-50"
                                 >
-                                    <RefreshCw className={`w-3.5 h-3.5 text-acid ${rotating ? 'animate-spin' : ''}`} />
+                                    <RefreshCw className={`w-3.5 h-3.5 ${rotating ? 'animate-spin' : ''}`} />
                                     <span>{rotating ? 'Memproses...' : 'Rotasi Kunci'}</span>
                                 </button>
                             </div>

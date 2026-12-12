@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, ArrowRight, CheckCircle2, KeyRound, PenTool, Upload, Copy, Sparkles } from 'lucide-react';
+import { Download, ArrowRight, CheckCircle2, KeyRound, Copy, Sparkles } from 'lucide-react';
 import { certApi } from '../services/api';
 
 const SIG_POSITIONS = {
@@ -66,7 +66,7 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const { x, y } = getCanvasCoords(e);
-        ctx.strokeStyle = '#0D0D0D';
+        ctx.strokeStyle = '#0F172A';
         ctx.lineWidth = 2.5;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
@@ -141,7 +141,7 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                     return;
                 }
                 if (keyMode === 'user' && !userPrivKey.trim()) {
-                    setError('Masukkan Private Key Ed25519 Anda atau klik "Buat Keypair".');
+                    setError('Masukkan Private Key Ed25519 Anda atau klik "Buat Baru".');
                     setLoading(false);
                     return;
                 }
@@ -194,23 +194,22 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
         <div className="space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Kolom Kiri: Formulir Penerbitan (5 kolom) */}
-                <section className="lg:col-span-5 brutal-card p-6">
-                    <div className="border-b-2 border-ink pb-4 mb-5">
-                        <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-mono font-bold uppercase tracking-wider bg-ink text-white px-2 py-0.5">
-                                ISSUER STUDIO
-                            </span>
-                            <span className="text-[11px] font-mono text-stone-500">ED25519 + 2D-DCT</span>
-                        </div>
-                        <h2 className="text-2xl font-bold tracking-tight text-ink mt-2">
-                            Terbitkan <span className="font-serif italic font-normal text-cobalt">Sertifikat</span>
+                <section className="lg:col-span-5 studio-card p-6">
+                    <div className="border-b border-slate-100 pb-4 mb-5">
+                        <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-teal-600">
+                            Issuer Studio
+                        </span>
+                        <h2 className="text-xl font-bold text-slate-900 mt-1">
+                            Parameter Sertifikat Baru
                         </h2>
 
-                        <div className="grid grid-cols-2 gap-2.5 mt-4">
+                        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80 mt-4">
                             <button
                                 type="button"
                                 onClick={() => setMode('template')}
-                                className={`brutal-btn py-2 px-3 text-xs font-bold ${mode === 'template' ? 'bg-acid text-ink' : 'bg-bone text-ink hover:bg-white'
+                                className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all ${mode === 'template'
+                                        ? 'bg-white text-slate-900 shadow-sm'
+                                        : 'text-slate-600 hover:text-slate-900'
                                     }`}
                             >
                                 Template Bawaan
@@ -218,7 +217,9 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                             <button
                                 type="button"
                                 onClick={() => setMode('custom')}
-                                className={`brutal-btn py-2 px-3 text-xs font-bold ${mode === 'custom' ? 'bg-acid text-ink' : 'bg-bone text-ink hover:bg-white'
+                                className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all ${mode === 'custom'
+                                        ? 'bg-white text-slate-900 shadow-sm'
+                                        : 'text-slate-600 hover:text-slate-900'
                                     }`}
                             >
                                 Dokumen Sendiri
@@ -228,36 +229,36 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
 
                     <form onSubmit={handleSubmit} className="space-y-4">
                         {mode === 'custom' && (
-                            <div className="p-4 border-2 border-ink bg-bone space-y-4">
+                            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-4">
                                 <div>
-                                    <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-ink mb-1.5">
+                                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                                         1. File Sertifikat / Piagam (PNG / JPG)
                                     </label>
                                     <input
                                         type="file"
                                         accept="image/png,image/jpeg"
                                         onChange={(e) => setCertFile(e.target.files?.[0] || null)}
-                                        className="block w-full text-xs text-ink file:mr-3 file:py-1.5 file:px-3 file:border-2 file:border-ink file:bg-white file:text-ink file:font-bold file:cursor-pointer hover:file:bg-acid"
+                                        className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border file:border-slate-200 file:bg-white file:text-slate-700 file:font-semibold file:cursor-pointer hover:file:bg-slate-100"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-ink mb-1.5">
+                                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                                         2. Tanda Tangan Visual (Opsional)
                                     </label>
                                     <div className="grid grid-cols-3 gap-1.5 mb-2">
                                         {[
                                             { id: 'none', label: 'Tanpa TTD' },
-                                            { id: 'upload', label: 'Unggah', icon: Upload },
-                                            { id: 'draw', label: 'Gambar', icon: PenTool },
+                                            { id: 'upload', label: 'Unggah' },
+                                            { id: 'draw', label: 'Gambar' },
                                         ].map((item) => (
                                             <button
                                                 key={item.id}
                                                 type="button"
                                                 onClick={() => setSigMode(item.id)}
-                                                className={`py-1.5 px-2 text-xs font-bold border-2 border-ink transition-colors ${sigMode === item.id
-                                                        ? 'bg-ink text-acid'
-                                                        : 'bg-white text-ink hover:bg-acid/40'
+                                                className={`py-1.5 px-2 rounded-lg text-xs font-semibold border transition-colors ${sigMode === item.id
+                                                        ? 'bg-slate-900 text-white border-slate-900'
+                                                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
                                                     }`}
                                             >
                                                 {item.label}
@@ -270,7 +271,7 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                                             type="file"
                                             accept="image/png,image/jpeg"
                                             onChange={(e) => setSigFile(e.target.files?.[0] || null)}
-                                            className="block w-full text-xs text-ink file:mr-3 file:py-1.5 file:px-3 file:border-2 file:border-ink file:bg-white file:text-ink file:font-bold"
+                                            className="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-200 file:bg-white file:text-slate-700 file:font-semibold"
                                         />
                                     )}
 
@@ -284,30 +285,30 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                                                 onPointerMove={onDraw}
                                                 onPointerUp={endDraw}
                                                 onPointerLeave={endDraw}
-                                                className="w-full h-28 bg-white border-2 border-ink cursor-crosshair touch-none"
+                                                className="w-full h-28 bg-white border border-slate-300 rounded-lg cursor-crosshair touch-none"
                                             />
-                                            <div className="flex justify-between items-center text-[11px] font-mono text-stone-600">
-                                                <span>Tulis TTD di area putih</span>
+                                            <div className="flex justify-between items-center text-[11px] text-slate-500">
+                                                <span>Gambar tanda tangan pada kotak putih</span>
                                                 <button
                                                     type="button"
                                                     onClick={clearCanvas}
-                                                    className="text-coral hover:underline font-bold"
+                                                    className="text-rose-600 hover:underline font-semibold"
                                                 >
-                                                    [HAPUS]
+                                                    Hapus Kanvas
                                                 </button>
                                             </div>
                                         </div>
                                     )}
 
                                     {sigMode !== 'none' && (
-                                        <div className="mt-2">
-                                            <label className="block text-[11px] font-mono text-stone-700 mb-1">
+                                        <div className="mt-2.5">
+                                            <label className="block text-[11px] font-medium text-slate-600 mb-1">
                                                 Posisi Tempel TTD
                                             </label>
                                             <select
                                                 value={sigPos}
                                                 onChange={(e) => setSigPos(e.target.value)}
-                                                className="w-full px-2.5 py-1.5 text-xs font-medium border-2 border-ink bg-white"
+                                                className="studio-input text-xs py-1.5"
                                             >
                                                 {Object.entries(SIG_POSITIONS).map(([k, v]) => (
                                                     <option key={k} value={k}>
@@ -320,16 +321,16 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-ink mb-1.5">
+                                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                                         3. Kunci Kriptografi Ed25519
                                     </label>
                                     <div className="grid grid-cols-2 gap-1.5 mb-2">
                                         <button
                                             type="button"
                                             onClick={() => setKeyMode('server')}
-                                            className={`py-1.5 px-2 text-xs font-bold border-2 border-ink ${keyMode === 'server'
-                                                    ? 'bg-ink text-acid'
-                                                    : 'bg-white text-ink hover:bg-acid/40'
+                                            className={`py-1.5 px-2 rounded-lg text-xs font-semibold border transition-colors ${keyMode === 'server'
+                                                    ? 'bg-slate-900 text-white border-slate-900'
+                                                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
                                                 }`}
                                         >
                                             Kunci Server
@@ -337,9 +338,9 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                                         <button
                                             type="button"
                                             onClick={() => setKeyMode('user')}
-                                            className={`py-1.5 px-2 text-xs font-bold border-2 border-ink ${keyMode === 'user'
-                                                    ? 'bg-ink text-acid'
-                                                    : 'bg-white text-ink hover:bg-acid/40'
+                                            className={`py-1.5 px-2 rounded-lg text-xs font-semibold border transition-colors ${keyMode === 'user'
+                                                    ? 'bg-slate-900 text-white border-slate-900'
+                                                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
                                                 }`}
                                         >
                                             Kunci Sendiri
@@ -357,32 +358,32 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                                                         setUserPrivKey(e.target.value);
                                                         setUserPubKey('');
                                                     }}
-                                                    className="flex-1 px-2.5 py-1.5 text-xs font-mono border-2 border-ink bg-white"
+                                                    className="studio-input font-mono text-xs py-1.5"
                                                 />
                                                 <button
                                                     type="button"
                                                     onClick={handleGenerateUserKey}
                                                     disabled={generatingKey}
-                                                    className="brutal-btn px-2.5 py-1.5 text-[11px] font-bold bg-acid text-ink flex items-center gap-1 shrink-0"
+                                                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white flex items-center gap-1 shrink-0 transition-colors"
                                                 >
-                                                    <KeyRound className="w-3 h-3" />
+                                                    <KeyRound className="w-3.5 h-3.5" />
                                                     <span>{generatingKey ? '...' : 'Buat Baru'}</span>
                                                 </button>
                                             </div>
                                             {userPubKey && (
-                                                <div className="p-2.5 bg-white border-2 border-ink text-[11px]">
-                                                    <div className="flex items-center justify-between text-ink mb-1">
-                                                        <span className="font-mono font-bold">PUBLIC KEY ANDA:</span>
+                                                <div className="p-2.5 rounded-lg bg-white border border-slate-200 text-[11px]">
+                                                    <div className="flex items-center justify-between text-slate-600 mb-1">
+                                                        <span className="font-semibold">Public Key Anda (Simpan):</span>
                                                         <button
                                                             type="button"
                                                             onClick={() => handleCopyPubKey(userPubKey)}
-                                                            className="text-cobalt hover:underline font-bold flex items-center gap-1"
+                                                            className="text-teal-600 hover:underline font-semibold flex items-center gap-1"
                                                         >
                                                             <Copy className="w-3 h-3" />
                                                             <span>{copiedKey ? 'Tersalin' : 'Salin'}</span>
                                                         </button>
                                                     </div>
-                                                    <div className="font-mono break-all text-stone-700">{userPubKey}</div>
+                                                    <div className="font-mono break-all text-slate-800">{userPubKey}</div>
                                                 </div>
                                             )}
                                         </div>
@@ -392,7 +393,7 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                         )}
 
                         <div>
-                            <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-stone-700 mb-1">
+                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                                 Nomor Registrasi Sertifikat
                             </label>
                             <input
@@ -400,12 +401,12 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                                 required
                                 value={form.cert_id}
                                 onChange={(e) => setForm({ ...form, cert_id: e.target.value })}
-                                className="brutal-input font-mono"
+                                className="studio-input font-mono"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-stone-700 mb-1">
+                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                                 Nama Lengkap Penerima
                             </label>
                             <input
@@ -413,12 +414,12 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                                 required
                                 value={form.recipient}
                                 onChange={(e) => setForm({ ...form, recipient: e.target.value })}
-                                className="brutal-input"
+                                className="studio-input"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-stone-700 mb-1">
+                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                                 Judul Program / Kegiatan
                             </label>
                             <input
@@ -426,12 +427,12 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                                 required
                                 value={form.course}
                                 onChange={(e) => setForm({ ...form, course: e.target.value })}
-                                className="brutal-input"
+                                className="studio-input"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-stone-700 mb-1">
+                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                                 Tanggal Terbit
                             </label>
                             <input
@@ -439,12 +440,12 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                                 required
                                 value={form.issued_date}
                                 onChange={(e) => setForm({ ...form, issued_date: e.target.value })}
-                                className="brutal-input"
+                                className="studio-input"
                             />
                         </div>
 
                         {error && (
-                            <div className="p-3 text-xs font-mono bg-coral text-white border-2 border-ink">
+                            <div className="p-3 rounded-xl text-xs bg-rose-50 border border-rose-200 text-rose-700">
                                 {error}
                             </div>
                         )}
@@ -452,9 +453,9 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                         <button
                             type="submit"
                             disabled={loading}
-                            className="brutal-btn w-full py-3 px-4 bg-ink hover:bg-cobalt text-white text-sm font-bold flex items-center justify-center gap-2"
+                            className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-teal-700 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
                         >
-                            <Sparkles className="w-4 h-4 text-acid" />
+                            <Sparkles className="w-4 h-4 text-teal-300" />
                             <span>
                                 {loading
                                     ? 'Menandatangani & Menyisipkan DCT...'
@@ -464,22 +465,22 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                     </form>
                 </section>
 
-                {/* Kolom Kanan: Spesimen Hasil & Metrik Bento (7 kolom) */}
-                <section className="lg:col-span-7 brutal-card p-6">
-                    <div className="border-b-2 border-ink pb-4 mb-5 flex flex-wrap items-center justify-between gap-3">
+                {/* Kolom Kanan: Spesimen Hasil & Metrik (7 kolom) */}
+                <section className="lg:col-span-7 studio-card p-6">
+                    <div className="border-b border-slate-100 pb-4 mb-5 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <span className="text-[11px] font-mono font-bold uppercase tracking-wider bg-acid text-ink border border-ink px-2 py-0.5">
-                                SPECIMEN OUTPUT
+                            <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-teal-600">
+                                Specimen Output
                             </span>
-                            <h2 className="text-2xl font-bold tracking-tight text-ink mt-2">
-                                Sertifikat <span className="font-serif italic font-normal text-cobalt">Terproteksi</span>
+                            <h2 className="text-xl font-bold text-slate-900 mt-1">
+                                Sertifikat Terproteksi
                             </h2>
                         </div>
 
                         {result && (
                             <button
                                 onClick={handleDownload}
-                                className="brutal-btn px-4 py-2 text-xs font-bold bg-acid hover:bg-mint text-ink flex items-center gap-1.5"
+                                className="px-4 py-2 rounded-xl text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white flex items-center gap-1.5 transition-colors"
                             >
                                 <Download className="w-4 h-4" />
                                 <span>Unduh PNG</span>
@@ -488,67 +489,67 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                     </div>
 
                     {!result ? (
-                        <div className="h-80 border-2 border-dashed border-ink bg-bone flex flex-col items-center justify-center text-center p-6">
-                            <span className="font-mono text-xs font-bold uppercase px-2.5 py-1 bg-white border-2 border-ink mb-3">
-                                READY TO SIGN
+                        <div className="h-80 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 flex flex-col items-center justify-center text-center p-6">
+                            <span className="px-3 py-1 rounded-full text-[11px] font-mono font-medium bg-white border border-slate-200 text-slate-500 mb-3">
+                                Siap Menerbitkan
                             </span>
-                            <p className="text-lg font-bold text-ink">Belum Ada Spesimen Diterbitkan</p>
-                            <p className="text-xs text-stone-600 max-w-md mt-1">
+                            <p className="text-base font-bold text-slate-800">Belum Ada Spesimen Diterbitkan</p>
+                            <p className="text-xs text-slate-500 max-w-md mt-1.5 leading-relaxed">
                                 Isi formulir di kiri (atau unggah piagam &amp; tanda tangan Anda) untuk membangkitkan signature Ed25519 dan menyisipkannya ke domain frekuensi 2D-DCT.
                             </p>
                         </div>
                     ) : (
                         <div className="space-y-5">
                             {/* Pratinjau Citra */}
-                            <div className="border-2 border-ink bg-bone p-2.5 shadow-brutal-sm">
+                            <div className="rounded-xl border border-slate-200 bg-slate-50 p-2">
                                 <img
                                     src={`data:image/png;base64,${result.image_base64}`}
                                     alt="Sertifikat Ber-watermark"
-                                    className="w-full h-auto block border border-ink"
+                                    className="w-full h-auto block rounded-lg"
                                 />
                             </div>
 
-                            {/* Grid Metrik Kuantitatif Bento */}
+                            {/* Grid Metrik Kuantitatif */}
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                <div className="border-2 border-ink bg-acid/30 p-3">
-                                    <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-700">PSNR</div>
-                                    <div className="font-mono text-xl font-bold text-ink tabular-nums mt-0.5">
-                                        {result.metrics.psnr_db} <span className="text-xs">dB</span>
+                                <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-3.5">
+                                    <div className="text-[11px] font-medium text-teal-700">PSNR (Kualitas)</div>
+                                    <div className="font-mono text-lg font-bold text-slate-900 tabular-nums mt-0.5">
+                                        {result.metrics.psnr_db} <span className="text-xs font-normal text-slate-500">dB</span>
                                     </div>
                                 </div>
-                                <div className="border-2 border-ink bg-bone p-3">
-                                    <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-700">SSIM Index</div>
-                                    <div className="font-mono text-xl font-bold text-ink tabular-nums mt-0.5">
+                                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                                    <div className="text-[11px] font-medium text-slate-500">SSIM Index</div>
+                                    <div className="font-mono text-lg font-bold text-slate-900 tabular-nums mt-0.5">
                                         {result.metrics.ssim}
                                     </div>
                                 </div>
-                                <div className="border-2 border-ink bg-bone p-3">
-                                    <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-700">Blok Terpakai</div>
-                                    <div className="font-mono text-xl font-bold text-ink tabular-nums mt-0.5">
+                                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                                    <div className="text-[11px] font-medium text-slate-500">Blok Terpakai</div>
+                                    <div className="font-mono text-lg font-bold text-slate-900 tabular-nums mt-0.5">
                                         {result.watermark_stats.capacity_usage_percent}%
                                     </div>
                                 </div>
-                                <div className="border-2 border-ink bg-bone p-3">
-                                    <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-700">Waktu Total</div>
-                                    <div className="font-mono text-xl font-bold text-ink tabular-nums mt-0.5">
-                                        {result.metrics.total_time_ms} <span className="text-xs">ms</span>
+                                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                                    <div className="text-[11px] font-medium text-slate-500">Waktu Total</div>
+                                    <div className="font-mono text-lg font-bold text-slate-900 tabular-nums mt-0.5">
+                                        {result.metrics.total_time_ms} <span className="text-xs font-normal text-slate-500">ms</span>
                                     </div>
                                 </div>
                             </div>
 
                             {/* Detail Kriptografi */}
-                            <div className="border-2 border-ink bg-bone p-4 space-y-2 text-xs font-mono">
+                            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs font-mono">
                                 <div>
-                                    <span className="font-bold text-cobalt">SHA-256 // </span>
-                                    <span className="text-ink break-all">{result.cryptography.sha256_hex}</span>
+                                    <span className="font-semibold text-teal-700">SHA-256: </span>
+                                    <span className="text-slate-700 break-all">{result.cryptography.sha256_hex}</span>
                                 </div>
                                 <div>
-                                    <span className="font-bold text-cobalt">ED25519 SIG // </span>
-                                    <span className="text-ink break-all">{result.cryptography.signature_b64}</span>
+                                    <span className="font-semibold text-teal-700">Ed25519 Sig: </span>
+                                    <span className="text-slate-700 break-all">{result.cryptography.signature_b64}</span>
                                 </div>
                                 <div>
-                                    <span className="font-bold text-cobalt">PUBLIC KEY // </span>
-                                    <span className="text-ink break-all">{result.cryptography.public_key_b64}</span>
+                                    <span className="font-semibold text-teal-700">Public Key: </span>
+                                    <span className="text-slate-700 break-all">{result.cryptography.public_key_b64}</span>
                                 </div>
                             </div>
 
@@ -556,16 +557,16 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                             <div className="flex flex-wrap gap-3 pt-1">
                                 <button
                                     onClick={onJumpToVerify}
-                                    className="brutal-btn px-4 py-2 text-xs font-bold bg-cobalt text-white hover:bg-ink flex items-center gap-1.5"
+                                    className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-teal-700 text-white flex items-center gap-1.5 transition-colors"
                                 >
                                     <span>Uji di Verifikasi Publik</span>
                                     <ArrowRight className="w-3.5 h-3.5" />
                                 </button>
                                 <button
                                     onClick={onJumpToBenchmark}
-                                    className="brutal-btn px-4 py-2 text-xs font-bold bg-white text-ink hover:bg-acid flex items-center gap-1.5"
+                                    className="px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5 transition-colors"
                                 >
-                                    <span>Simulasikan Serangan (Kompresi / Tamper)</span>
+                                    <span>Simulasikan Serangan</span>
                                     <ArrowRight className="w-3.5 h-3.5" />
                                 </button>
                             </div>
@@ -576,19 +577,19 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
 
             {/* Tabel Log Penerbitan */}
             {history.length > 0 && (
-                <section className="brutal-card p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink pb-3 mb-4">
-                        <h3 className="text-xl font-bold tracking-tight text-ink">
-                            Log Penerbitan <span className="font-serif italic font-normal text-cobalt">Tersimpan</span>
+                <section className="studio-card p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5 mb-4">
+                        <h3 className="text-base font-bold text-slate-900">
+                            Riwayat Penerbitan Tersimpan
                         </h3>
-                        <span className="text-xs font-mono font-bold bg-acid border border-ink px-2 py-0.5">
-                            {history.length} ENTRI
+                        <span className="text-xs font-mono font-medium bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">
+                            {history.length} entri
                         </span>
                     </div>
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse text-xs">
                             <thead>
-                                <tr className="border-b-2 border-ink bg-bone font-mono text-[11px] uppercase tracking-wider text-ink">
+                                <tr className="border-b border-slate-200 text-slate-500 font-semibold">
                                     <th className="py-2.5 px-3">ID Sertifikat</th>
                                     <th className="py-2.5 px-3">Penerima</th>
                                     <th className="py-2.5 px-3 text-right">PSNR (dB)</th>
@@ -597,17 +598,17 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                                     <th className="py-2.5 px-3">Status</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-stone-300">
+                            <tbody className="divide-y divide-slate-100">
                                 {history.map((row) => (
-                                    <tr key={row.id} className="hover:bg-acid/20 transition-colors">
-                                        <td className="py-2.5 px-3 font-mono font-bold">{row.cert_id}</td>
-                                        <td className="py-2.5 px-3 font-medium">{row.recipient}</td>
-                                        <td className="py-2.5 px-3 font-mono tabular-nums text-right">{row.psnr_db}</td>
-                                        <td className="py-2.5 px-3 font-mono tabular-nums text-right">{row.ssim}</td>
-                                        <td className="py-2.5 px-3 font-mono tabular-nums text-right">{row.exec_time_ms}</td>
+                                    <tr key={row.id} className="hover:bg-slate-50/80 transition-colors">
+                                        <td className="py-2.5 px-3 font-mono font-semibold text-slate-800">{row.cert_id}</td>
+                                        <td className="py-2.5 px-3 text-slate-700">{row.recipient}</td>
+                                        <td className="py-2.5 px-3 font-mono tabular-nums text-right text-slate-700">{row.psnr_db}</td>
+                                        <td className="py-2.5 px-3 font-mono tabular-nums text-right text-slate-700">{row.ssim}</td>
+                                        <td className="py-2.5 px-3 font-mono tabular-nums text-right text-slate-700">{row.exec_time_ms}</td>
                                         <td className="py-2.5 px-3">
-                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-mint/30 border border-ink font-mono font-bold text-[11px]">
-                                                <CheckCircle2 className="w-3 h-3" /> SIGNED
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold text-[11px]">
+                                                <CheckCircle2 className="w-3 h-3" /> Signed
                                             </span>
                                         </td>
                                     </tr>

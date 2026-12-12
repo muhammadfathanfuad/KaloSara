@@ -50,31 +50,31 @@ export default function VerifyPage({ activeSpecimen }) {
     return (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Panel Unggah Spesimen (5 kolom) */}
-            <section className="lg:col-span-5 brutal-card p-6 space-y-5">
-                <div className="border-b-2 border-ink pb-4">
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider bg-ink text-white px-2 py-0.5">
-                        BLIND EXTRACTION
+            <section className="lg:col-span-5 studio-card p-6 space-y-5">
+                <div className="border-b border-slate-100 pb-4">
+                    <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-teal-600">
+                        Blind Extraction
                     </span>
-                    <h2 className="text-2xl font-bold tracking-tight text-ink mt-2">
-                        Audit <span className="font-serif italic font-normal text-cobalt">Sertifikat</span>
+                    <h2 className="text-xl font-bold text-slate-900 mt-1">
+                        Audit Sertifikat
                     </h2>
                 </div>
 
-                <label className="block border-2 border-dashed border-ink bg-bone hover:bg-acid/40 p-8 text-center cursor-pointer transition-colors">
-                    <div className="w-12 h-12 mx-auto mb-3 bg-white border-2 border-ink shadow-brutal-sm flex items-center justify-center">
-                        <Upload className="w-6 h-6 text-ink" />
+                <label className="block rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 hover:bg-teal-50/40 hover:border-teal-400 p-8 text-center cursor-pointer transition-colors">
+                    <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-center">
+                        <Upload className="w-5 h-5 text-teal-600" />
                     </div>
-                    <span className="block text-sm font-bold text-ink">
+                    <span className="block text-sm font-semibold text-slate-800">
                         Pilih File Sertifikat (PNG / JPG)
                     </span>
-                    <span className="block text-xs text-stone-600 mt-1">
+                    <span className="block text-xs text-slate-500 mt-1">
                         Ekstraksi koefisien 2D-DCT secara blind tanpa file pembanding
                     </span>
                     <input type="file" accept="image/png,image/jpeg" onChange={handleFileChange} className="hidden" />
                 </label>
 
                 <div>
-                    <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-stone-700 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                         Public Key Ed25519 Penerbit (Opsional)
                     </label>
                     <input
@@ -82,15 +82,15 @@ export default function VerifyPage({ activeSpecimen }) {
                         placeholder="Kosongkan untuk memakai Public Key server"
                         value={publicKeyB64}
                         onChange={(e) => setPublicKeyB64(e.target.value)}
-                        className="brutal-input font-mono text-xs"
+                        className="studio-input font-mono text-xs"
                     />
                 </div>
 
                 {activeSpecimen && (
-                    <div className="pt-3 border-t-2 border-ink">
+                    <div className="pt-3 border-t border-slate-100">
                         <button
                             onClick={handleUseLatestSpecimen}
-                            className="brutal-btn w-full py-2.5 px-3 text-xs font-bold bg-acid hover:bg-mint text-ink flex items-center justify-center gap-2"
+                            className="w-full py-2.5 px-3 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 flex items-center justify-center gap-2 transition-colors"
                         >
                             <FileCheck2 className="w-4 h-4" />
                             <span>Uji Spesimen Terakhir ({activeSpecimen.certificate.cert_id})</span>
@@ -99,35 +99,35 @@ export default function VerifyPage({ activeSpecimen }) {
                 )}
 
                 {previewUrl && (
-                    <div className="border-2 border-ink p-2 bg-bone">
-                        <img src={previewUrl} alt="Pratinjau Verifikasi" className="w-full h-auto block border border-ink" />
+                    <div className="rounded-xl border border-slate-200 p-2 bg-slate-50">
+                        <img src={previewUrl} alt="Pratinjau Verifikasi" className="w-full h-auto block rounded-lg" />
                     </div>
                 )}
             </section>
 
             {/* Panel Hasil Audit Kriptografi (7 kolom) */}
-            <section className="lg:col-span-7 brutal-card p-6">
-                <div className="border-b-2 border-ink pb-4 mb-5">
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider bg-acid text-ink border border-ink px-2 py-0.5">
-                        CRYPTOGRAPHIC AUDIT
+            <section className="lg:col-span-7 studio-card p-6">
+                <div className="border-b border-slate-100 pb-4 mb-5">
+                    <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-teal-600">
+                        Cryptographic Audit
                     </span>
-                    <h2 className="text-2xl font-bold tracking-tight text-ink mt-2">
-                        Hasil Verifikasi <span className="font-serif italic font-normal text-cobalt">Ed25519</span>
+                    <h2 className="text-xl font-bold text-slate-900 mt-1">
+                        Hasil Verifikasi Ed25519
                     </h2>
                 </div>
 
                 {loading && (
-                    <div className="p-10 border-2 border-ink bg-bone text-center text-sm font-mono font-bold text-ink">
+                    <div className="p-10 rounded-xl border border-slate-200 bg-slate-50 text-center text-sm font-medium text-slate-600">
                         Mengekstrak bit domain frekuensi &amp; memverifikasi signature Ed25519...
                     </div>
                 )}
 
                 {!loading && !verifyResult && (
-                    <div className="p-12 border-2 border-dashed border-ink bg-bone text-center">
-                        <span className="font-mono text-xs font-bold uppercase px-2.5 py-1 bg-white border-2 border-ink">
-                            STANDBY
+                    <div className="p-12 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 text-center">
+                        <span className="px-3 py-1 rounded-full text-[11px] font-mono font-medium bg-white border border-slate-200 text-slate-500">
+                            Menunggu Berkas
                         </span>
-                        <p className="text-xs text-stone-600 mt-3">
+                        <p className="text-xs text-slate-500 mt-3">
                             Unggah berkas sertifikat di sebelah kiri untuk memulai proses audit integritas.
                         </p>
                     </div>
@@ -135,54 +135,51 @@ export default function VerifyPage({ activeSpecimen }) {
 
                 {!loading && verifyResult && (
                     <div className="space-y-5">
-                        {/* Banner Status Tegas */}
+                        {/* Banner Status */}
                         <div
-                            className={`p-4 border-2 border-ink shadow-brutal-sm flex items-start gap-3.5 ${verifyResult.is_valid
-                                    ? 'bg-mint text-ink'
-                                    : 'bg-coral text-white'
+                            className={`p-4 rounded-xl border flex items-start gap-3.5 ${verifyResult.is_valid
+                                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                                    : 'bg-rose-50 border-rose-200 text-rose-950'
                                 }`}
                         >
                             {verifyResult.is_valid ? (
-                                <ShieldCheck className="w-7 h-7 shrink-0 mt-0.5" />
+                                <ShieldCheck className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
                             ) : (
-                                <ShieldAlert className="w-7 h-7 shrink-0 mt-0.5" />
+                                <ShieldAlert className="w-6 h-6 text-rose-600 shrink-0 mt-0.5" />
                             )}
                             <div>
-                                <div className="font-mono text-xs font-bold uppercase tracking-wider opacity-80">
-                                    {verifyResult.is_valid ? 'STATUS // VALID' : 'STATUS // REJECTED'}
+                                <div className="text-base font-bold">
+                                    {verifyResult.is_valid ? 'Dokumen Asli & Terverifikasi' : 'Verifikasi Gagal / Dokumen Tidak Sah'}
                                 </div>
-                                <div className="text-lg font-bold leading-tight mt-0.5">
-                                    {verifyResult.is_valid ? 'DOKUMEN ASLI & TERVERIFIKASI' : 'VERIFIKASI GAGAL / DOKUMEN TIDAK SAH'}
-                                </div>
-                                <p className="text-xs mt-1.5 font-medium leading-relaxed">{verifyResult.reason}</p>
+                                <p className="text-xs mt-1 leading-relaxed opacity-90">{verifyResult.reason}</p>
                             </div>
                         </div>
 
                         {/* Metadata Hasil Ekstraksi DCT */}
                         {verifyResult.extracted_data && (
-                            <div className="border-2 border-ink divide-y-2 divide-ink text-sm">
-                                <div className="px-4 py-2.5 bg-acid text-xs font-mono font-bold uppercase tracking-wider text-ink">
+                            <div className="rounded-xl border border-slate-200 overflow-hidden divide-y divide-slate-100 text-sm">
+                                <div className="px-4 py-2.5 bg-slate-50 text-xs font-semibold text-slate-600">
                                     Payload Terdekode dari Watermark 2D-DCT
                                 </div>
                                 <div className="px-4 py-3 grid grid-cols-3 gap-2 bg-white">
-                                    <span className="font-mono text-stone-600 text-xs uppercase">No. Sertifikat</span>
-                                    <span className="col-span-2 font-mono font-bold">{verifyResult.extracted_data.cert_id}</span>
-                                </div>
-                                <div className="px-4 py-3 grid grid-cols-3 gap-2 bg-bone">
-                                    <span className="font-mono text-stone-600 text-xs uppercase">Penerima</span>
-                                    <span className="col-span-2 font-bold">{verifyResult.extracted_data.recipient}</span>
+                                    <span className="text-slate-500 text-xs">No. Sertifikat</span>
+                                    <span className="col-span-2 font-mono font-semibold text-slate-900">{verifyResult.extracted_data.cert_id}</span>
                                 </div>
                                 <div className="px-4 py-3 grid grid-cols-3 gap-2 bg-white">
-                                    <span className="font-mono text-stone-600 text-xs uppercase">Program</span>
-                                    <span className="col-span-2 font-medium">{verifyResult.extracted_data.course}</span>
-                                </div>
-                                <div className="px-4 py-3 grid grid-cols-3 gap-2 bg-bone">
-                                    <span className="font-mono text-stone-600 text-xs uppercase">Tanggal Terbit</span>
-                                    <span className="col-span-2 font-medium">{verifyResult.extracted_data.issued_date}</span>
+                                    <span className="text-slate-500 text-xs">Penerima</span>
+                                    <span className="col-span-2 font-semibold text-slate-900">{verifyResult.extracted_data.recipient}</span>
                                 </div>
                                 <div className="px-4 py-3 grid grid-cols-3 gap-2 bg-white">
-                                    <span className="font-mono text-stone-600 text-xs uppercase">Waktu Audit</span>
-                                    <span className="col-span-2 font-mono font-bold tabular-nums">{verifyResult.verify_time_ms} ms</span>
+                                    <span className="text-slate-500 text-xs">Program</span>
+                                    <span className="col-span-2 text-slate-700">{verifyResult.extracted_data.course}</span>
+                                </div>
+                                <div className="px-4 py-3 grid grid-cols-3 gap-2 bg-white">
+                                    <span className="text-slate-500 text-xs">Tanggal Terbit</span>
+                                    <span className="col-span-2 text-slate-700">{verifyResult.extracted_data.issued_date}</span>
+                                </div>
+                                <div className="px-4 py-3 grid grid-cols-3 gap-2 bg-slate-50/50">
+                                    <span className="text-slate-500 text-xs">Waktu Audit</span>
+                                    <span className="col-span-2 font-mono font-semibold tabular-nums text-slate-900">{verifyResult.verify_time_ms} ms</span>
                                 </div>
                             </div>
                         )}
