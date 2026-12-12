@@ -4,7 +4,7 @@ import json
 import os
 import struct
 from pathlib import Path
-from typing import Tuple, Dict, Any
+from typing import Tuple, Dict, Any, Optional
 
 from nacl.signing import SigningKey, VerifyKey
 from nacl.exceptions import BadSignatureError
@@ -69,6 +69,32 @@ class Ed25519Manager:
     def get_public_key_b64(self) -> str:
         return base64.b64encode(bytes(self.verify_key)).decode("utf-8")
 
+    @staticmethod
+    def generate_user_keypair() -> Dict[str, str]:
+        """Menghasilkan pasangan kunci Ed25519 baru untuk pengguna (tanpa mengubah kunci server)."""
+        sk = SigningKey.generate()
+        vk = sk.verify_key
+        return {
+            "private_key_b64": base64.b64encode(bytes(sk)).decode("utf-8"),
+            "public_key_b64": base64.b64encode(bytes(vk)).decode("utf-8"),
+        }
+
+    @staticmethod
+    def _parse_signing_key(private_key_b64: str) -> SigningKey:
+        try:
+            raw = base64.b64decode(private_key_b64.strip(), validate=True)
+            return SigningKey(raw)
+        except Exception as exc:
+            raise ValueError("Format Private Key Ed25519 (Base64) tidak valid.") from exc
+
+    @staticmethod
+    def _parse_verify_key(public_key_b64: str) -> VerifyKey:
+        try:
+            raw = base64.b64decode(public_key_b64.strip(), validate=True)
+            return VerifyKey(raw)
+        except Exception as exc:
+            raise ValueError("Format Public Key Ed25519 (Base64) tidak valid.") from exc
+
     @classmethod
     def _normalize_cert_data(cls, cert_data: Dict[str, Any]) -> Dict[str, str]:
         return {
@@ -88,14 +114,23 @@ class Ed25519Manager:
         )
         return hashlib.sha256(canonical_json.encode("utf-8")).digest()
 
-    def sign_certificate(self, cert_data: Dict[str, Any]) -> Dict[str, Any]:
+    def sign_certificate(
+        self, cert_data: Dict[str, Any], private_key_b64: Optional[str] = None
+    ) -> Dict[str, Any]:
         """
         Menghasilkan SHA-256 digest dan signature Ed25519 (64 bytes),
         serta menyusun paket biner siap sisip ke DCT.
         """
+        signing_key = (
+            self._parse_signing_key(private_key_b64)
+            if private_key_b64 and private_key_b64.strip()
+            else self.signing_key
+        )
+        verify_key = signing_key.verify_key
+
         normalized = self._normalize_cert_data(cert_data)
         digest = self.canonicalize_payload(normalized)
-        signed = self.signing_key.sign(digest)
+        signed = signing_key.sign(digest)
         signature = signed.signature  # 64 bytes
 
         # Serialisasi metadata sebagai JSON ringkas agar aman terhadap karakter khusus (termasuk '|')
@@ -110,16 +145,24 @@ class Ed25519Manager:
         return {
             "sha256_hex": digest.hex(),
             "signature_b64": base64.b64encode(signature).decode("utf-8"),
+            "public_key_b64": base64.b64encode(bytes(verify_key)).decode("utf-8"),
             "binary_packet": packet,
             "packet_bits_len": len(packet) * 8,
         }
 
-    def verify_packet(self, packet: bytes) -> Dict[str, Any]:
+    def verify_packet(
+        self, packet: bytes, public_key_b64: Optional[str] = None
+    ) -> Dict[str, Any]:
         """
         Memvalidasi header paket biner hasil ekstraksi DCT dan memverifikasi
         tanda tangan digital Ed25519 menggunakan Public Key.
         """
         try:
+            verify_key = (
+                self._parse_verify_key(public_key_b64)
+                if public_key_b64 and public_key_b64.strip()
+                else self.verify_key
+            )
             if len(packet) < 68 or packet[:2] != b"CT":
                 return {
                     "is_valid": False,
@@ -151,7 +194,7 @@ class Ed25519Manager:
 
             cert_data = self._normalize_cert_data(parsed)
             digest = self.canonicalize_payload(cert_data)
-            self.verify_key.verify(digest, signature)
+            verify_key.verify(digest, signature)
 
             return {
                 "is_valid": True,

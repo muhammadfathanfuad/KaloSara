@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     DB_PATH: Path = Path("/app/storage/db/certificates.db")
 
     ED25519_PRIVATE_KEY_B64: str = ""
+    KEY_ROTATION_PASSWORD: str = "1sampai4"
 
     # Kekuatan kuantisasi DCT (semakin besar = semakin tahan kompresi, PSNR sedikit turun)
     DCT_STRENGTH: float = 28.0

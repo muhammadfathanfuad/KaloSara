@@ -73,7 +73,6 @@ export default function BenchmarkPage({ activeSpecimen }) {
         setError('');
         setBenchRows([]);
         for (const preset of ATTACK_PRESETS) {
-            // Eksekusi berurutan agar tabel tersusun rapi sesuai urutan skenario
             const ok = await runSingleTest(preset);
             if (!ok) break;
         }
@@ -83,35 +82,35 @@ export default function BenchmarkPage({ activeSpecimen }) {
         <div className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Konfigurasi Skenario Uji (5 kolom) */}
-                <section className="lg:col-span-5 bg-white border border-stone-300 p-6 space-y-4">
-                    <div className="border-b border-stone-200 pb-4">
-                        <span className="text-xs font-mono uppercase tracking-wider text-stone-500">
-                            Eksperimen Robustness & Tamper
+                <section className="lg:col-span-5 brutal-card p-6 space-y-4">
+                    <div className="border-b-2 border-ink pb-4">
+                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider bg-ink text-white px-2 py-0.5">
+                            ROBUSTNESS LAB
                         </span>
-                        <h2 className="font-serif text-xl font-bold text-ink mt-1">
-                            Simulator Serangan Citra
+                        <h2 className="text-2xl font-bold tracking-tight text-ink mt-2">
+                            Simulator <span className="font-serif italic font-normal text-cobalt">Serangan</span>
                         </h2>
                     </div>
 
                     <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
+                        <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-stone-700 mb-1.5">
                             Sumber Spesimen Uji
                         </label>
                         <input
                             type="file"
                             accept="image/png"
                             onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                            className="block w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-3 file:border file:border-stone-300 file:bg-paper file:text-ink file:font-medium"
+                            className="block w-full text-xs text-ink file:mr-3 file:py-2 file:px-3 file:border-2 file:border-ink file:bg-bone file:text-ink file:font-bold file:cursor-pointer hover:file:bg-acid"
                         />
                         {!selectedFile && activeSpecimen && (
-                            <p className="text-xs text-emerald-800 mt-1.5 font-mono">
-                                Aktif: Spesimen {activeSpecimen.certificate.cert_id}
+                            <p className="text-xs font-mono font-bold bg-mint/30 border border-ink px-2 py-1 mt-2 inline-block">
+                                AKTIF // {activeSpecimen.certificate.cert_id}
                             </p>
                         )}
                     </div>
 
                     <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
+                        <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-stone-700 mb-1.5">
                             Pilih Skenario Serangan
                         </label>
                         <select
@@ -119,7 +118,7 @@ export default function BenchmarkPage({ activeSpecimen }) {
                             onChange={(e) =>
                                 setSelectedPreset(ATTACK_PRESETS.find((p) => p.id === e.target.value))
                             }
-                            className="w-full px-3 py-2 text-sm border border-stone-300 bg-paper focus:bg-white focus:border-navy focus:outline-none"
+                            className="brutal-input font-medium"
                         >
                             {ATTACK_PRESETS.map((preset) => (
                                 <option key={preset.id} value={preset.id}>
@@ -130,7 +129,7 @@ export default function BenchmarkPage({ activeSpecimen }) {
                     </div>
 
                     {error && (
-                        <div className="p-3 text-xs bg-red-50 border border-red-300 text-red-800">
+                        <div className="p-3 text-xs font-mono bg-coral text-white border-2 border-ink">
                             {error}
                         </div>
                     )}
@@ -139,15 +138,15 @@ export default function BenchmarkPage({ activeSpecimen }) {
                         <button
                             onClick={() => runSingleTest(selectedPreset)}
                             disabled={loading}
-                            className="flex-1 py-2.5 px-4 bg-navy hover:bg-slate-800 text-white text-xs font-medium flex items-center justify-center gap-1.5 disabled:opacity-50"
+                            className="brutal-btn flex-1 py-2.5 px-4 bg-ink hover:bg-cobalt text-white text-xs font-bold flex items-center justify-center gap-1.5"
                         >
-                            <Play className="w-3.5 h-3.5" />
+                            <Play className="w-3.5 h-3.5 text-acid" />
                             <span>Jalankan 1 Skenario</span>
                         </button>
                         <button
                             onClick={runFullBatch}
                             disabled={loading}
-                            className="flex-1 py-2.5 px-4 border border-ink text-ink hover:bg-ink hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                            className="brutal-btn flex-1 py-2.5 px-4 bg-acid hover:bg-mint text-ink text-xs font-bold flex items-center justify-center gap-1.5"
                         >
                             <FlaskConical className="w-3.5 h-3.5" />
                             <span>Uji Semua (7 Skenario)</span>
@@ -156,26 +155,29 @@ export default function BenchmarkPage({ activeSpecimen }) {
                 </section>
 
                 {/* Pratinjau Visual Pasca-Serangan (7 kolom) */}
-                <section className="lg:col-span-7 bg-white border border-stone-300 p-6">
-                    <div className="border-b border-stone-200 pb-4 mb-4">
-                        <span className="text-xs font-mono uppercase tracking-wider text-stone-500">
-                            Inspeksi Visual Spesimen
+                <section className="lg:col-span-7 brutal-card p-6">
+                    <div className="border-b-2 border-ink pb-4 mb-4">
+                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider bg-acid text-ink border border-ink px-2 py-0.5">
+                            VISUAL INSPECTION
                         </span>
-                        <h2 className="font-serif text-xl font-bold text-ink mt-1">
-                            Citra Setelah Diberi Gangguan
+                        <h2 className="text-2xl font-bold tracking-tight text-ink mt-2">
+                            Citra Setelah <span className="font-serif italic font-normal text-cobalt">Gangguan</span>
                         </h2>
                     </div>
 
                     {!latestAttackImg ? (
-                        <div className="h-64 border border-dashed border-stone-300 bg-paper flex items-center justify-center text-xs text-stone-500 p-6 text-center">
-                            Jalankan simulasi serangan untuk melihat dampak visual maupun efek pemalsuan teks terhadap ekstraksi watermark.
+                        <div className="h-64 border-2 border-dashed border-ink bg-bone flex flex-col items-center justify-center text-xs text-stone-600 p-6 text-center">
+                            <span className="font-mono font-bold uppercase px-2 py-0.5 bg-white border border-ink mb-2">
+                                NO DATA YET
+                            </span>
+                            Jalankan simulasi serangan untuk melihat dampak visual dan ketahanan ekstraksi watermark.
                         </div>
                     ) : (
-                        <div className="border border-stone-300 bg-stone-100 p-2">
+                        <div className="border-2 border-ink bg-bone p-2.5 shadow-brutal-sm">
                             <img
                                 src={`data:image/png;base64,${latestAttackImg}`}
                                 alt="Citra Pasca Serangan"
-                                className="w-full h-auto block"
+                                className="w-full h-auto block border border-ink"
                             />
                         </div>
                     )}
@@ -184,22 +186,25 @@ export default function BenchmarkPage({ activeSpecimen }) {
 
             {/* Tabel Hasil Pengujian Kuantitatif */}
             {benchRows.length > 0 && (
-                <section className="bg-white border border-stone-300 p-6">
-                    <div className="border-b border-stone-200 pb-3 mb-4 flex items-center justify-between">
+                <section className="brutal-card p-6">
+                    <div className="border-b-2 border-ink pb-3 mb-4 flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h3 className="font-serif text-lg font-bold text-ink">
-                                Tabel Matriks Pengujian Ketahanan (BER & Ed25519 Verification)
+                            <h3 className="text-xl font-bold tracking-tight text-ink">
+                                Matriks Ketahanan <span className="font-serif italic font-normal text-cobalt">(BER &amp; Ed25519)</span>
                             </h3>
-                            <p className="text-xs text-stone-500 mt-0.5">
-                                Siap disalin sebagai data empiris Bab IV (Implementasi & Pengujian).
+                            <p className="text-xs text-stone-600 mt-0.5">
+                                Data empiris uji ketahanan terhadap kompresi, noise, resizing, dan manipulasi visual.
                             </p>
                         </div>
+                        <span className="font-mono text-xs font-bold bg-acid border border-ink px-2 py-0.5">
+                            {benchRows.length} SKENARIO
+                        </span>
                     </div>
 
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse text-xs">
                             <thead>
-                                <tr className="border-b border-stone-300 text-stone-500 uppercase tracking-wider">
+                                <tr className="border-b-2 border-ink bg-bone font-mono text-[11px] uppercase tracking-wider text-ink">
                                     <th className="py-2.5 px-3">Skenario Pengujian</th>
                                     <th className="py-2.5 px-3 text-right">PSNR (dB)</th>
                                     <th className="py-2.5 px-3 text-right">SSIM</th>
@@ -208,15 +213,15 @@ export default function BenchmarkPage({ activeSpecimen }) {
                                     <th className="py-2.5 px-3">Status Ed25519</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-stone-200">
+                            <tbody className="divide-y divide-stone-300">
                                 {benchRows.map((row) => (
-                                    <tr key={row.id} className="hover:bg-paper">
-                                        <td className="py-2.5 px-3 font-medium text-ink">{row.scenario}</td>
+                                    <tr key={row.id} className="hover:bg-acid/20 transition-colors">
+                                        <td className="py-2.5 px-3 font-bold text-ink">{row.scenario}</td>
                                         <td className="py-2.5 px-3 font-mono tabular-nums text-right">
                                             {Number.isFinite(row.psnr) ? row.psnr : 'Inf'}
                                         </td>
                                         <td className="py-2.5 px-3 font-mono tabular-nums text-right">{row.ssim}</td>
-                                        <td className="py-2.5 px-3 font-mono tabular-nums text-right font-semibold">
+                                        <td className="py-2.5 px-3 font-mono tabular-nums text-right font-bold">
                                             {row.ber}%
                                         </td>
                                         <td className="py-2.5 px-3 font-mono tabular-nums text-right text-stone-600">
@@ -224,11 +229,11 @@ export default function BenchmarkPage({ activeSpecimen }) {
                                         </td>
                                         <td className="py-2.5 px-3">
                                             {row.valid ? (
-                                                <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-mint/40 border border-ink font-mono font-bold text-[11px]">
                                                     <ShieldCheck className="w-3.5 h-3.5" /> VALID
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1 text-red-700 font-semibold">
+                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-coral text-white border border-ink font-mono font-bold text-[11px]">
                                                     <ShieldX className="w-3.5 h-3.5" /> DITOLAK
                                                 </span>
                                             )}

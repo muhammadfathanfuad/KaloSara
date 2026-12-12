@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 const client = axios.create({
     baseURL: API_BASE,
@@ -9,13 +9,18 @@ const client = axios.create({
 
 export const certApi = {
     getKeys: () => client.get('/keys').then((res) => res.data),
-    rotateKeys: () => client.post('/keys/rotate').then((res) => res.data),
+    rotateKeys: (password) => client.post('/keys/rotate', { password }).then((res) => res.data),
+    generateUserKeypair: () => client.post('/keys/generate-user').then((res) => res.data),
     issueCertificate: (payload) => client.post('/issue', payload).then((res) => res.data),
+    issueCustomCertificate: (formData) => client.post('/issue-custom', formData).then((res) => res.data),
     getHistory: () => client.get('/history').then((res) => res.data),
 
-    verifyCertificate: (file) => {
+    verifyCertificate: (file, publicKeyB64 = '') => {
         const formData = new FormData();
         formData.append('file', file);
+        if (publicKeyB64 && publicKeyB64.trim()) {
+            formData.append('public_key_b64', publicKeyB64.trim());
+        }
         return client.post('/verify', formData).then((res) => res.data);
     },
 

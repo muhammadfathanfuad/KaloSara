@@ -1,3 +1,4 @@
+from io import BytesIO
 from pathlib import Path
 from typing import Dict, Any
 
@@ -88,3 +89,50 @@ class CertificateRenderer:
 
         rgb_array = np.array(canvas)
         return cv2.cvtColor(rgb_array, cv2.COLOR_RGB2BGR)
+
+    @staticmethod
+    def overlay_signature(
+        base_bgr: np.ndarray,
+        sig_bytes: bytes,
+        x_ratio: float = 0.72,
+        y_ratio: float = 0.78,
+        width_ratio: float = 0.22,
+    ) -> np.ndarray:
+        """
+        Menempelkan gambar tanda tangan visual di atas citra sertifikat/piagam
+        menggunakan alpha compositing sebelum penyisipan watermark 2D-DCT.
+        """
+        base_rgb = cv2.cvtColor(base_bgr, cv2.COLOR_BGR2RGB)
+        base_img = Image.fromarray(base_rgb).convert("RGBA")
+        sig_img = Image.open(BytesIO(sig_bytes)).convert("RGBA")
+
+        # Jika gambar TTD tidak memiliki kanal transparan (mis. JPG/PNG berlatar putih),
+        # ubah piksel putih polos menjadi transparan agar menyatu dengan dokumen.
+        sig_arr = np.array(sig_img)
+        if sig_arr[:, :, 3].min() == 255:
+            white_mask = (
+                (sig_arr[:, :, 0] > 235)
+                & (sig_arr[:, :, 1] > 235)
+                & (sig_arr[:, :, 2] > 235)
+            )
+            sig_arr[white_mask, 3] = 0
+            sig_img = Image.fromarray(sig_arr, mode="RGBA")
+
+        base_w, base_h = base_img.size
+        target_w = max(40, int(base_w * min(max(width_ratio, 0.05), 0.6)))
+        aspect = sig_img.height / max(sig_img.width, 1)
+        target_h = max(20, int(target_w * aspect))
+        if target_h > int(base_h * 0.35):
+            target_h = int(base_h * 0.35)
+            target_w = max(40, int(target_h / max(aspect, 1e-6)))
+
+        sig_resized = sig_img.resize((target_w, target_h), Image.Resampling.LANCZOS)
+
+        cx = int(base_w * min(max(x_ratio, 0.05), 0.95))
+        cy = int(base_h * min(max(y_ratio, 0.05), 0.95))
+        paste_x = max(0, min(base_w - target_w, cx - target_w // 2))
+        paste_y = max(0, min(base_h - target_h, cy - target_h // 2))
+
+        base_img.alpha_composite(sig_resized, dest=(paste_x, paste_y))
+        merged_rgb = np.array(base_img.convert("RGB"))
+        return cv2.cvtColor(merged_rgb, cv2.COLOR_RGB2BGR)

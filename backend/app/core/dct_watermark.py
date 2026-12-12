@@ -128,25 +128,29 @@ class DCTWatermarker:
             x0, x1 = bx * 8, (bx + 1) * 8
 
             block = y_channel[y0:y1, x0:x1] - 128.0
-            coeff = self._dct2(block)
+            # Iterasi kompensasi clipping [0, 255] agar selisih koefisien bertahan
+            # pada area kontras tinggi (teks hitam di atas kertas putih).
+            for _ in range(4):
+                coeff = self._dct2(block)
+                c_a = coeff[r1, c1]
+                c_b = coeff[r2, c2]
+                gap = (c_a - c_b) if target_bit == 1 else (c_b - c_a)
+                if gap >= self.strength:
+                    break
 
-            c_a = coeff[r1, c1]
-            c_b = coeff[r2, c2]
-
-            # Modulasi selisih dua koefisien mid-frequency dengan margin self.strength
-            if target_bit == 1:
-                if (c_a - c_b) < self.strength:
-                    diff = (self.strength - (c_a - c_b)) / 2.0 + 1.0
+                diff = (self.strength - gap) / 2.0 + 1.5
+                if target_bit == 1:
                     coeff[r1, c1] = c_a + diff
                     coeff[r2, c2] = c_b - diff
-            else:
-                if (c_b - c_a) < self.strength:
-                    diff = (self.strength - (c_b - c_a)) / 2.0 + 1.0
+                else:
                     coeff[r1, c1] = c_a - diff
                     coeff[r2, c2] = c_b + diff
 
-            reconstructed = self._idct2(coeff) + 128.0
-            y_channel[y0:y1, x0:x1] = np.clip(reconstructed, 0, 255)
+                reconstructed = self._idct2(coeff) + 128.0
+                clipped = np.clip(reconstructed, 0, 255)
+                block = clipped - 128.0
+
+            y_channel[y0:y1, x0:x1] = block + 128.0
 
         ycrcb[:, :, 0] = y_channel
         watermarked_bgr = cv2.cvtColor(

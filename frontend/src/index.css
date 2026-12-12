@@ -1,3 +1,55 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    body {
+        background-color: #F4F3EE;
+        background-image: radial-gradient(#0D0D0D18 1px, transparent 1px);
+        background-size: 20px 20px;
+    }
+
+    *:focus-visible {
+        outline: 2px solid #2541FF;
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    .brutal-card {
+        background-color: #FFFFFF;
+        border: 2px solid #0D0D0D;
+        box-shadow: 4px 4px 0px #0D0D0D;
+    }
+
+    .brutal-btn {
+        border: 2px solid #0D0D0D;
+        box-shadow: 2px 2px 0px #0D0D0D;
+        transition: transform 100ms ease, box-shadow 100ms ease, background-color 150ms ease, color 150ms ease;
+    }
+
+    .brutal-btn:active:not(:disabled) {
+        transform: translate(2px, 2px);
+        box-shadow: none;
+    }
+
+    .brutal-btn:disabled {
+        opacity: 0.5;
+        pointer-events: none;
+    }
+
+    .brutal-input {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        border: 2px solid #0D0D0D;
+        background-color: #F4F3EE;
+        transition: background-color 150ms ease;
+    }
+
+    .brutal-input:focus {
+        background-color: #FFFFFF;
+        outline: none;
+    }
+}
