@@ -1,27 +1,40 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, ArrowRight, CheckCircle2, KeyRound, Copy, Sparkles } from 'lucide-react';
+import { Download, ArrowRight, CheckCircle2, KeyRound, Copy, Sparkles, Move } from 'lucide-react';
 import { certApi } from '../services/api';
 
-const SIG_POSITIONS = {
-    right: { label: 'Kanan Bawah', x: 0.75, y: 0.78 },
-    center: { label: 'Tengah Bawah', x: 0.5, y: 0.78 },
-    left: { label: 'Kiri Bawah', x: 0.25, y: 0.78 },
-};
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
 
 export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark }) {
     const [mode, setMode] = useState('template'); // 'template' | 'custom'
     const [form, setForm] = useState({
         cert_id: 'CERT/2026/KRIPTO-001',
         recipient: 'Muhammad Fathan Fuad',
-        course: 'Keamanan Informasi & Kriptografi Terapan',
+        course: 'Seminar Keamanan Informasi & Kriptografi',
+        organizer: 'Salford Edukasi',
         issued_date: '10 Desember 2026',
+        chairman_name: 'Benjamin Shah',
     });
 
     const [certFile, setCertFile] = useState(null);
+    const [certPreviewUrl, setCertPreviewUrl] = useState(null);
+
     const [sigMode, setSigMode] = useState('none'); // 'none' | 'upload' | 'draw'
     const [sigFile, setSigFile] = useState(null);
-    const [sigPos, setSigPos] = useState('right');
+    const [sigPreviewUrl, setSigPreviewUrl] = useState(null);
     const [hasDrawnSig, setHasDrawnSig] = useState(false);
+
+    // Koordinat & ukuran interaktif TTD untuk mode 'custom'
+    const [sigCoords, setSigCoords] = useState({ x: 0.5, y: 0.8 });
+    const [sigWidth, setSigWidth] = useState(0.2);
+    const placerRef = useRef(null);
+    const draggingSigRef = useRef(false);
 
     const [keyMode, setKeyMode] = useState('server'); // 'server' | 'user'
     const [userPrivKey, setUserPrivKey] = useState('');
@@ -49,6 +62,26 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
     useEffect(() => {
         loadHistory();
     }, []);
+
+    useEffect(() => {
+        if (!certFile) {
+            setCertPreviewUrl(null);
+            return;
+        }
+        const url = URL.createObjectURL(certFile);
+        setCertPreviewUrl(url);
+        return () => URL.revokeObjectURL(url);
+    }, [certFile]);
+
+    useEffect(() => {
+        if (sigMode !== 'upload' || !sigFile) {
+            if (sigMode !== 'draw') setSigPreviewUrl(null);
+            return;
+        }
+        const url = URL.createObjectURL(sigFile);
+        setSigPreviewUrl(url);
+        return () => URL.revokeObjectURL(url);
+    }, [sigMode, sigFile]);
 
     const getCanvasCoords = (e) => {
         const canvas = canvasRef.current;
@@ -85,7 +118,11 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
     };
 
     const endDraw = () => {
+        if (!drawingRef.current) return;
         drawingRef.current = false;
+        if (canvasRef.current) {
+            setSigPreviewUrl(canvasRef.current.toDataURL('image/png'));
+        }
     };
 
     const clearCanvas = () => {
@@ -94,12 +131,21 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         setHasDrawnSig(false);
+        setSigPreviewUrl(null);
     };
 
     const canvasToBlob = () =>
         new Promise((resolve) => {
             canvasRef.current.toBlob((blob) => resolve(blob), 'image/png');
         });
+
+    const updatePlacerCoords = (e) => {
+        if (!placerRef.current) return;
+        const rect = placerRef.current.getBoundingClientRect();
+        const x = Math.min(0.92, Math.max(0.08, (e.clientX - rect.left) / rect.width));
+        const y = Math.min(0.92, Math.max(0.08, (e.clientY - rect.top) / rect.height));
+        setSigCoords({ x: Number(x.toFixed(3)), y: Number(y.toFixed(3)) });
+    };
 
     const handleGenerateUserKey = async () => {
         setGeneratingKey(true);
@@ -133,7 +179,16 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
         try {
             let res;
             if (mode === 'template') {
-                res = await certApi.issueCertificate(form);
+                let sigBase64 = null;
+                if (sigMode === 'upload' && sigFile) {
+                    sigBase64 = await fileToBase64(sigFile);
+                } else if (sigMode === 'draw' && hasDrawnSig && canvasRef.current) {
+                    sigBase64 = canvasRef.current.toDataURL('image/png');
+                }
+                res = await certApi.issueCertificate({
+                    ...form,
+                    signature_base64: sigBase64,
+                });
             } else {
                 if (!certFile) {
                     setError('Pilih file gambar sertifikat/piagam terlebih dahulu.');
@@ -152,10 +207,9 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                 formData.append('course', form.course);
                 formData.append('issued_date', form.issued_date);
                 formData.append('certificate_file', certFile);
-
-                const pos = SIG_POSITIONS[sigPos];
-                formData.append('sig_x', String(pos.x));
-                formData.append('sig_y', String(pos.y));
+                formData.append('sig_x', String(sigCoords.x));
+                formData.append('sig_y', String(sigCoords.y));
+                formData.append('sig_width', String(sigWidth));
 
                 if (sigMode === 'upload' && sigFile) {
                     formData.append('signature_file', sigFile);
@@ -212,7 +266,7 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                                         : 'text-slate-600 hover:text-slate-900'
                                     }`}
                             >
-                                Template Bawaan
+                                Template Geometri
                             </button>
                             <button
                                 type="button"
@@ -244,85 +298,7 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
 
                                 <div>
                                     <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                                        2. Tanda Tangan Visual (Opsional)
-                                    </label>
-                                    <div className="grid grid-cols-3 gap-1.5 mb-2">
-                                        {[
-                                            { id: 'none', label: 'Tanpa TTD' },
-                                            { id: 'upload', label: 'Unggah' },
-                                            { id: 'draw', label: 'Gambar' },
-                                        ].map((item) => (
-                                            <button
-                                                key={item.id}
-                                                type="button"
-                                                onClick={() => setSigMode(item.id)}
-                                                className={`py-1.5 px-2 rounded-lg text-xs font-semibold border transition-colors ${sigMode === item.id
-                                                        ? 'bg-slate-900 text-white border-slate-900'
-                                                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
-                                                    }`}
-                                            >
-                                                {item.label}
-                                            </button>
-                                        ))}
-                                    </div>
-
-                                    {sigMode === 'upload' && (
-                                        <input
-                                            type="file"
-                                            accept="image/png,image/jpeg"
-                                            onChange={(e) => setSigFile(e.target.files?.[0] || null)}
-                                            className="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-200 file:bg-white file:text-slate-700 file:font-semibold"
-                                        />
-                                    )}
-
-                                    {sigMode === 'draw' && (
-                                        <div className="space-y-1.5">
-                                            <canvas
-                                                ref={canvasRef}
-                                                width={360}
-                                                height={120}
-                                                onPointerDown={startDraw}
-                                                onPointerMove={onDraw}
-                                                onPointerUp={endDraw}
-                                                onPointerLeave={endDraw}
-                                                className="w-full h-28 bg-white border border-slate-300 rounded-lg cursor-crosshair touch-none"
-                                            />
-                                            <div className="flex justify-between items-center text-[11px] text-slate-500">
-                                                <span>Gambar tanda tangan pada kotak putih</span>
-                                                <button
-                                                    type="button"
-                                                    onClick={clearCanvas}
-                                                    className="text-rose-600 hover:underline font-semibold"
-                                                >
-                                                    Hapus Kanvas
-                                                </button>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {sigMode !== 'none' && (
-                                        <div className="mt-2.5">
-                                            <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                                                Posisi Tempel TTD
-                                            </label>
-                                            <select
-                                                value={sigPos}
-                                                onChange={(e) => setSigPos(e.target.value)}
-                                                className="studio-input text-xs py-1.5"
-                                            >
-                                                {Object.entries(SIG_POSITIONS).map(([k, v]) => (
-                                                    <option key={k} value={k}>
-                                                        {v.label}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                                        3. Kunci Kriptografi Ed25519
+                                        2. Kunci Kriptografi Ed25519
                                     </label>
                                     <div className="grid grid-cols-2 gap-1.5 mb-2">
                                         <button
@@ -407,7 +383,7 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
 
                         <div>
                             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                                Nama Lengkap Penerima
+                                Nama Lengkap Peserta
                             </label>
                             <input
                                 type="text"
@@ -420,7 +396,7 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
 
                         <div>
                             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                                Judul Program / Kegiatan
+                                Judul Program / Seminar
                             </label>
                             <input
                                 type="text"
@@ -430,6 +406,36 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                                 className="studio-input"
                             />
                         </div>
+
+                        {mode === 'template' && (
+                            <>
+                                <div>
+                                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                        Nama Penyelenggara
+                                    </label>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={form.organizer}
+                                        onChange={(e) => setForm({ ...form, organizer: e.target.value })}
+                                        className="studio-input"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                        Nama Ketua Panitia
+                                    </label>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={form.chairman_name}
+                                        onChange={(e) => setForm({ ...form, chairman_name: e.target.value })}
+                                        className="studio-input"
+                                    />
+                                </div>
+                            </>
+                        )}
 
                         <div>
                             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -442,6 +448,141 @@ export default function IssuePage({ onIssued, onJumpToVerify, onJumpToBenchmark 
                                 onChange={(e) => setForm({ ...form, issued_date: e.target.value })}
                                 className="studio-input"
                             />
+                        </div>
+
+                        {/* TTD Visual (Berfungsi di Template maupun Dokumen Sendiri) */}
+                        <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-3">
+                            <label className="block text-xs font-semibold text-slate-700">
+                                Tanda Tangan Visual (Opsional)
+                            </label>
+                            <div className="grid grid-cols-3 gap-1.5">
+                                {[
+                                    { id: 'none', label: 'Tanpa TTD' },
+                                    { id: 'upload', label: 'Unggah' },
+                                    { id: 'draw', label: 'Gambar' },
+                                ].map((item) => (
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        onClick={() => setSigMode(item.id)}
+                                        className={`py-1.5 px-2 rounded-lg text-xs font-semibold border transition-colors ${sigMode === item.id
+                                                ? 'bg-slate-900 text-white border-slate-900'
+                                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                                            }`}
+                                    >
+                                        {item.label}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {sigMode === 'upload' && (
+                                <input
+                                    type="file"
+                                    accept="image/png,image/jpeg"
+                                    onChange={(e) => setSigFile(e.target.files?.[0] || null)}
+                                    className="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-200 file:bg-white file:text-slate-700 file:font-semibold"
+                                />
+                            )}
+
+                            {sigMode === 'draw' && (
+                                <div className="space-y-1.5">
+                                    <canvas
+                                        ref={canvasRef}
+                                        width={360}
+                                        height={120}
+                                        onPointerDown={startDraw}
+                                        onPointerMove={onDraw}
+                                        onPointerUp={endDraw}
+                                        onPointerLeave={endDraw}
+                                        className="w-full h-28 bg-white border border-slate-300 rounded-lg cursor-crosshair touch-none"
+                                    />
+                                    <div className="flex justify-between items-center text-[11px] text-slate-500">
+                                        <span>Gambar tanda tangan pada kotak putih</span>
+                                        <button
+                                            type="button"
+                                            onClick={clearCanvas}
+                                            className="text-rose-600 hover:underline font-semibold"
+                                        >
+                                            Hapus Kanvas
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Interactive Visual Placer untuk Dokumen Sendiri */}
+                            {mode === 'custom' && sigMode !== 'none' && certPreviewUrl && (
+                                <div className="pt-2 border-t border-slate-200 space-y-2">
+                                    <div className="flex items-center justify-between text-[11px] text-slate-600">
+                                        <span className="font-semibold flex items-center gap-1 text-teal-700">
+                                            <Move className="w-3.5 h-3.5" />
+                                            Klik / Geser TTD di Pratinjau
+                                        </span>
+                                        <span className="font-mono">
+                                            X:{Math.round(sigCoords.x * 100)}% Y:{Math.round(sigCoords.y * 100)}%
+                                        </span>
+                                    </div>
+                                    <div
+                                        ref={placerRef}
+                                        onPointerDown={(e) => {
+                                            draggingSigRef.current = true;
+                                            updatePlacerCoords(e);
+                                        }}
+                                        onPointerMove={(e) => {
+                                            if (draggingSigRef.current) updatePlacerCoords(e);
+                                        }}
+                                        onPointerUp={() => {
+                                            draggingSigRef.current = false;
+                                        }}
+                                        onPointerLeave={() => {
+                                            draggingSigRef.current = false;
+                                        }}
+                                        className="relative w-full rounded-lg overflow-hidden border border-slate-300 cursor-crosshair select-none touch-none"
+                                    >
+                                        <img
+                                            src={certPreviewUrl}
+                                            alt="Penempatan TTD"
+                                            className="w-full h-auto block pointer-events-none"
+                                        />
+                                        <div
+                                            style={{
+                                                left: `${sigCoords.x * 100}%`,
+                                                top: `${sigCoords.y * 100}%`,
+                                                width: `${sigWidth * 100}%`,
+                                                transform: 'translate(-50%, -50%)',
+                                            }}
+                                            className="absolute border-2 border-dashed border-teal-600 bg-teal-500/10 rounded p-1 pointer-events-none flex items-center justify-center"
+                                        >
+                                            {sigPreviewUrl ? (
+                                                <img
+                                                    src={sigPreviewUrl}
+                                                    alt="Preview TTD"
+                                                    className="w-full h-auto object-contain"
+                                                />
+                                            ) : (
+                                                <span className="text-[10px] font-mono font-semibold text-teal-800 py-2">
+                                                    AREA TTD
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div className="flex justify-between text-[11px] text-slate-600 mb-1">
+                                            <span>Ukuran TTD</span>
+                                            <span className="font-mono">{Math.round(sigWidth * 100)}%</span>
+                                        </div>
+                                        <input
+                                            type="range"
+                                            min="0.10"
+                                            max="0.40"
+                                            step="0.01"
+                                            value={sigWidth}
+                                            onChange={(e) => setSigWidth( parseFloat(e.target.value) )}
+                                            className="w-full accent-teal-600"
+                                        />
+                                    </div>
+                                </div>
+                            )}
                         </div>
 
                         {error && (

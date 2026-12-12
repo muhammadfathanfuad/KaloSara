@@ -28,6 +28,9 @@ class IssueRequest(BaseModel):
     recipient: str
     course: str
     issued_date: str
+    organizer: str = "Salford Edukasi"
+    chairman_name: str = "Benjamin Shah"
+    signature_base64: Optional[str] = None
 
 
 class RotateKeyRequest(BaseModel):
@@ -80,7 +83,15 @@ def issue_certificate(req: IssueRequest):
     t_sign_ms = (time.perf_counter() - t_sign_start) * 1000
 
     # 2. Render visual sertifikat
-    original_bgr = renderer.render_certificate(cert_data)
+    sig_bytes: Optional[bytes] = None
+    if req.signature_base64:
+        raw_b64 = req.signature_base64.split(",")[-1].strip()
+        try:
+            sig_bytes = base64.b64decode(raw_b64, validate=True)
+        except Exception:
+            raise HTTPException(status_code=400, detail="Format tanda tangan visual tidak valid.")
+
+    original_bgr = renderer.render_certificate(cert_data, sig_bytes=sig_bytes)
 
     # 3. Sisipkan paket biner ke domain frekuensi 2D-DCT
     t_embed_start = time.perf_counter()
